@@ -289,6 +289,52 @@ html:not(.js) .js-only{display:none!important}
 .ns-list i{display:block;font-size:15px;color:#5c2a1a}
 .ns-tip{font-size:16px;font-style:italic;color:var(--gl);background:rgba(36,3,10,.6);border:1px solid var(--g);border-radius:12px;padding:10px 14px;margin:0 auto 18px;max-width:360px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.2s!important}}
+
+/* ================= GUIDED FLOW (help guests know the next step) ================= */
+/* cover: tapping hand under the open button */
+.open-btn{position:relative;overflow:visible}
+.open-btn::after{content:'👆';position:absolute;right:-6px;bottom:-34px;font-size:30px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45));animation:tapHand 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes tapHand{0%,100%{transform:translate(0,0) scale(1)}45%{transform:translate(-8px,-14px) scale(.9)}55%{transform:translate(-8px,-14px) scale(.82)}}
+.tap-hint{font-family:var(--display);font-size:12px;letter-spacing:2px;color:var(--gl);opacity:.9;margin-top:min(16px,2vh);animation:blinkHint 1.8s ease-in-out infinite}
+@keyframes blinkHint{0%,100%{opacity:.45}50%{opacity:1}}
+/* step badge above each guided part */
+.step-badge{display:inline-flex;align-items:center;gap:8px;margin:20px auto 0;padding:7px 16px;border-radius:30px;background:rgba(246,220,148,.14);border:1px solid rgba(246,220,148,.5);
+  font-family:var(--display);font-size:12px;letter-spacing:1.5px;color:var(--gl)}
+.step-badge b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--g);color:var(--md);font-size:12px}
+.scratch-text{font-size:18px}
+.scratch-text strong{color:var(--gl);font-style:normal}
+/* only the NEXT card glows and shows the moving hand */
+.scratch-field .scratch-hand{opacity:0}
+.scratch-field.next{animation:cardGlow 1.5s ease-in-out infinite;z-index:1}
+.scratch-field.next .scratch-hand{opacity:1;font-size:30px}
+@keyframes cardGlow{0%,100%{box-shadow:0 0 0 0 rgba(246,220,148,.9),inset 0 0 0 3px rgba(217,169,78,.12);transform:scale(1)}50%{box-shadow:0 0 0 7px rgba(246,220,148,0),inset 0 0 0 3px rgba(217,169,78,.12);transform:scale(1.04)}}
+.scratch-field.shake{animation:cardShake .5s ease}
+@keyframes cardShake{0%,100%{transform:none}20%{transform:translateX(-6px) rotate(-2deg)}40%{transform:translateX(6px) rotate(2deg)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.scratch-field .tap-me{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;white-space:nowrap;
+  font:700 10px var(--display);letter-spacing:1px;color:#fff;background:var(--m);padding:3px 8px;border-radius:20px;opacity:0;transition:opacity .3s}
+.scratch-field.next .tap-me{opacity:1;animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-3px)}}
+.scratch-progress{margin-top:10px;font-family:var(--display);font-size:12px;letter-spacing:2px;color:var(--gd)}
+.reveal-all{margin-top:12px;background:none;border:0;color:var(--m);font:italic 15px Georgia,serif;text-decoration:underline;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .6s}
+.reveal-all.show{opacity:1;pointer-events:auto}
+.date-card.open .scratch-progress,.date-card.open .reveal-all{display:none}
+/* floating "next step" guide at the bottom */
+#guide{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:95;transform:translate(-50%,140%);opacity:0;
+  display:flex;align-items:center;gap:10px;max-width:calc(100vw - 28px);padding:11px 18px 11px 14px;border-radius:40px;border:1.5px solid var(--g);
+  background:linear-gradient(180deg,#8c1328,#4a0812);color:var(--gl);box-shadow:0 10px 28px rgba(0,0,0,.5);cursor:pointer;
+  font-family:var(--display);font-size:13px;letter-spacing:1px;white-space:nowrap;transition:transform .5s cubic-bezier(.2,.9,.3,1.3),opacity .4s;-webkit-tap-highlight-color:transparent}
+#guide.show{transform:translate(-50%,0);opacity:1}
+#guide.show.idle{animation:guidePulse 1.8s ease-in-out infinite}
+@keyframes guidePulse{0%,100%{box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 0 rgba(246,220,148,.55)}50%{box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 12px rgba(246,220,148,0)}}
+#guide .gi{font-size:20px;line-height:1}
+#guide .gt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;overflow:hidden}
+#guide .gt small{font-size:10px;letter-spacing:2px;opacity:.75}
+#guide .gt span{overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+#guide .ga{display:inline-block;font-size:18px;animation:arrowDown 1.2s ease-in-out infinite}
+@keyframes arrowDown{0%,100%{transform:translateY(-2px)}50%{transform:translateY(4px)}}
+#guide.scratch .ga{animation:none}
+.toast{bottom:calc(86px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){.open-btn::after,.scratch-field.next,#guide.show.idle,#guide .ga{animation:none}}
 </style>
 </head>
 <body class="locked">
@@ -319,6 +365,7 @@ html:not(.js) .js-only{display:none!important}
         <div class="couple"><div class="cname">Sachin</div><div class="cand">— &amp; —</div><div class="cname">Madhu</div></div>
         <p class="bless">With the blessings of our families<span class="kn">ಹಿರಿಯರ ಆಶೀರ್ವಾದದೊಂದಿಗೆ</span></p>
         <a class="btn open-btn" id="openBtn" href="#reveal" role="button">💌 Tap to Open Invitation 🔊</a>
+        <div class="tap-hint">TAP ABOVE TO OPEN</div>
         </div>
       </div>
       <div class="cover-back"></div>
@@ -339,7 +386,8 @@ html:not(.js) .js-only{display:none!important}
     <div class="couples-row gold reveal"><div class="c">Santosh<small>&amp;</small>Bhagyashree</div><div class="mid">❁</div><div class="c">Sachin<small>&amp;</small>Madhu</div></div>
     <div class="eyebrow reveal" style="font-size:15px">ಸಂತೋಷ ❤ ಭಾಗ್ಯಶ್ರೀ &nbsp;·&nbsp; ಸಚಿನ ❤ ಮಧು</div>
 
-    <p class="scratch-text reveal js-only">Scratch each golden card to reveal the day, month and year</p>
+    <div class="step-badge js-only"><b>1</b> REVEAL THE WEDDING DATE</div>
+    <p class="scratch-text js-only">👇 <strong>Rub or tap</strong> each golden card below</p>
 
     <div class="date-card" id="dateCard">
       <div class="date-inner paper ornate">
@@ -349,25 +397,27 @@ html:not(.js) .js-only{display:none!important}
             <div class="scratch-field">
               <div class="scratch-under"><span class="scratch-label">DAY</span><strong class="scratch-value">28</strong></div>
               <canvas class="scratch-foil js-only" data-reveal="day" role="button" tabindex="0" aria-label="Scratch to reveal wedding day"></canvas>
-              <span class="scratch-hand js-only" aria-hidden="true">👆</span>
+              <span class="scratch-hand js-only" aria-hidden="true">👆</span><span class="tap-me js-only" aria-hidden="true">SCRATCH ME</span>
             </div>
             <div class="scratch-field">
               <div class="scratch-under"><span class="scratch-label">MONTH</span><strong class="scratch-value month-value">DEC</strong></div>
               <canvas class="scratch-foil js-only" data-reveal="month" role="button" tabindex="0" aria-label="Scratch to reveal wedding month"></canvas>
-              <span class="scratch-hand js-only" aria-hidden="true">👆</span>
+              <span class="scratch-hand js-only" aria-hidden="true">👆</span><span class="tap-me js-only" aria-hidden="true">SCRATCH ME</span>
             </div>
             <div class="scratch-field">
               <div class="scratch-under"><span class="scratch-label">YEAR</span><strong class="scratch-value year-value">2026</strong></div>
               <canvas class="scratch-foil js-only" data-reveal="year" role="button" tabindex="0" aria-label="Scratch to reveal wedding year"></canvas>
-              <span class="scratch-hand js-only" aria-hidden="true">👆</span>
+              <span class="scratch-hand js-only" aria-hidden="true">👆</span><span class="tap-me js-only" aria-hidden="true">SCRATCH ME</span>
             </div>
           </div>
+          <div class="scratch-progress js-only" id="scratchProg">0 of 3 revealed</div>
+          <button class="reveal-all js-only" id="revealAll" type="button">Having trouble? Tap here to show the date</button>
           <div class="dc-row" style="margin-top:14px">
             <div class="dc-side">MONDAY</div><div class="dc-side">12:24 PM</div>
           </div>
           <div class="dc-place">Sri Kudala Sangameshwara Sabha Bhavana<br>Kudalasangama, Bagalkot<span class="kn">ಶ್ರೀ ಕೂಡಲ ಸಂಗಮೇಶ್ವರ ಸಭಾ ಭವನ, ಕೂಡಲಸಂಗಮ</span></div>
         </div>
-        <div class="date-more">
+        <div class="date-more" id="dateMore">
           <div class="panchanga">ಶ್ರೀ ಶಾಲಿವಾಹನ ಶಕೆ 1948, ಪರಾಭವ ನಾಮ ಸಂವತ್ಸರ, ಮಾರ್ಗಶಿರ ಮಾಸ<br>ಅಭಿಜಿತ್ ಲಗ್ನದ ಶುಭ ಮುಹೂರ್ತದಲ್ಲಿ ಮಾಂಗಲ್ಯಧಾರಣೆ ಮತ್ತು ಅಕ್ಷತಾರೋಪಣ</div>
           <div class="divider"><span>✦ ❁ ✦</span></div>
           <div class="cd-label js-only">COUNTING DOWN TO FOREVER</div>
@@ -464,6 +514,7 @@ html:not(.js) .js-only{display:none!important}
   </div>
 </main>
 <div class="toast" id="toast"></div>
+<button id="guide" type="button" aria-live="polite"><span class="gi" id="gIcon">👇</span><span class="gt"><small id="gSmall">NEXT</small><span id="gText">Scratch the golden cards</span></span><span class="ga" id="gArrow">⬇</span></button>
 
 <script>
 /* Photos sit next to index.html (host the whole folder) */
@@ -492,7 +543,12 @@ const CONFIG = {
   venuePhoto: 'venue.jpg',
   weddingStart: '2026-12-28T08:25:00+05:30',
   weddingEnd:   '2026-12-28T15:00:00+05:30',
-  venueMap: 'https://maps.app.goo.gl/PyTmZDPke9efX3vFA'
+  venueMap: 'https://maps.app.goo.gl/PyTmZDPke9efX3vFA',
+  // Automatic scrolling after the date is shown: speed in pixels per second (linear), and waits in seconds
+  autoScrollSpeed: 18,
+  autoRevealAfter: 6,      // if the guest has not scratched, reveal the date by itself after this many seconds
+  autoScrollAfter: 4,      // start scrolling this many seconds after the date details are shown
+  autoScrollResume: 5      // after the guest touches/scrolls, continue automatic scrolling after this many seconds
 };
 
 // If you change the functions here, also update the <noscript> list in the Festivities section.
@@ -704,6 +760,7 @@ function openInvite(e){
   setTimeout(()=>{ cover.classList.add('gone'); document.body.classList.remove('locked'); $('#main').classList.add('show'); try{ Confetti.rain(90); }catch(_){} }, 1500);
   setTimeout(()=>{ cover.style.display='none'; }, 2600);
   try{ musicBtn.classList.add('show'); if(!Music.on && !userMuted) setMusic(true); }catch(_){}
+  dispatchEvent(new Event('invite-opened'));
   try{ if(navigator.vibrate) navigator.vibrate(30); }catch(_){}
 }
 $('#openBtn').addEventListener('click',openInvite);
@@ -724,14 +781,15 @@ if('IntersectionObserver' in window){
     if(foil.dataset.done==='1') return;
     foil.dataset.done='1'; foil.classList.add('cleared');
     const field=foil.closest('.scratch-field'); field.classList.add('done');
-    completed.add(foil.dataset.reveal);
+    completed.add(foil.dataset.reveal); window.dispatchEvent(new CustomEvent('scratchprogress',{detail:completed.size}));
     setTimeout(()=>{foil.style.display='none';field.querySelector('.scratch-hand')?.remove();},700);
     try{if(navigator.vibrate)navigator.vibrate(35);}catch(_){}
     if(completed.size===3){
       card.classList.add('open'); $('#after').classList.add('show'); dispatchEvent(new Event('resize'));
+      toast('🎉 Date revealed! Scroll down for more ⬇');
       const r=area.getBoundingClientRect();
       try{Confetti.burst(r.left+r.width/2,r.top+r.height/2,170);setTimeout(()=>Confetti.rain(110),350);}catch(_){}
-    } else toast('Great! Now scratch the next part of the date ✨');
+    } else toast(completed.size===1?'Great! Now the next card 👉':'One more card! 👉');
   }
   function setup(foil){
     const ctx=foil.getContext('2d');let drawing=false,last=null,moved=0,lastW=0,checkT=null;
@@ -754,13 +812,116 @@ if('IntersectionObserver' in window){
     function check(){checkT=null;if(foil.dataset.done==='1')return;const d=ctx.getImageData(0,0,foil.width,foil.height).data;let clear=0,total=0;for(let i=3;i<d.length;i+=64){total++;if(d[i]<50)clear++;}if(total&&clear/total>.34)revealOne(foil);}
     foil.addEventListener('pointerdown',e=>{if(foil.dataset.done==='1')return;e.preventDefault();drawing=true;moved=0;last=pos(e);try{foil.setPointerCapture(e.pointerId);}catch(_){}stroke(last,last);});
     foil.addEventListener('pointermove',e=>{if(!drawing||foil.dataset.done==='1')return;const p=pos(e);moved+=Math.hypot(p.x-last.x,p.y-last.y);stroke(last,p);last=p;if(!checkT)checkT=setTimeout(check,130);});
-    function end(){if(!drawing)return;drawing=false;if(moved<5){toast('Scratch this card with your finger ✨');}check();}
+    function end(){if(!drawing)return;drawing=false;if(moved<8){wipe();return;}check();}
+    /* a simple tap also works: animate the foil wiping away */
+    function wipe(){if(foil.dataset.done==='1')return;const w=foil.clientWidth,h=foil.clientHeight;let t=0;const steps=10;
+      (function f(){t++;const y=h*(t/steps);stroke({x:0,y:y-h*.15},{x:w,y:y+h*.1});stroke({x:w,y:y-h*.05},{x:0,y:y+h*.2});
+        if(t<steps)requestAnimationFrame(f);else revealOne(foil);})();}
     foil.addEventListener('pointerup',end);foil.addEventListener('pointercancel',end);foil.addEventListener('lostpointercapture',end);
     foil.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();revealOne(foil);}});
     paint();if(document.fonts?.ready)document.fonts.ready.then(()=>{if(foil.dataset.done!=='1')paint();});
     addEventListener('resize',()=>{if(foil.dataset.done!=='1'&&Math.abs(foil.clientWidth-lastW)>2)paint();});
   }
   foils.forEach(setup);
+  /* highlight only the next card, show progress, offer a fallback button */
+  const prog=$('#scratchProg'), allBtn=$('#revealAll');
+  function markNext(){
+    const fields=$$('.scratch-field'); fields.forEach(f=>f.classList.remove('next'));
+    const nxt=fields.find(f=>!f.classList.contains('done')); if(nxt) nxt.classList.add('next');
+    if(prog) prog.textContent=completed.size+' of 3 revealed';
+  }
+  markNext();
+  addEventListener('scratchprogress',markNext);
+  window.nudgeScratch=function(){ const f=$('.scratch-field.next'); if(!f) return; f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); setTimeout(()=>f.classList.remove('shake'),600); };
+  let fallbackT=null;
+  function armFallback(){ clearTimeout(fallbackT); fallbackT=setTimeout(()=>{ if(completed.size<3) allBtn&&allBtn.classList.add('show'); },12000); }
+  window.addEventListener('invite-opened',armFallback);
+  addEventListener('scratchprogress',armFallback);
+  allBtn&&allBtn.addEventListener('click',()=>{ foils.forEach((f,i)=>setTimeout(()=>revealOne(f),i*350)); });
+})();
+
+
+/* ---------- automatic reveal + slow linear auto-scroll ---------- */
+(function(){
+  const SPEED=CONFIG.autoScrollSpeed||18;
+  let running=false, pausedUntil=0, startAllowed=false, pos=0, lastT=0, raf=0, revealT=null, startT=null;
+  const maxY=()=>document.documentElement.scrollHeight-innerHeight;
+  function frame(t){
+    raf=requestAnimationFrame(frame);
+    if(!lastT){ lastT=t; pos=scrollY; return; }
+    const dt=Math.min((t-lastT)/1000,.1); lastT=t;
+    if(!running || performance.now()<pausedUntil){ pos=scrollY; return; }
+    if(Math.abs(scrollY-pos)>3) pos=scrollY;          /* something else moved the page: follow it */
+    pos=Math.min(pos+SPEED*dt, maxY());
+    window.scrollTo({top:pos, behavior:'instant'});
+    if(pos>=maxY()-1){ running=false; }               /* reached the end: stop */
+  }
+  function start(){ if(!startAllowed) return; running=true; pos=scrollY; lastT=0; if(!raf) raf=requestAnimationFrame(frame); }
+  function pause(){ if(!startAllowed) return; pausedUntil=performance.now()+(CONFIG.autoScrollResume||5)*1000;
+    if(!running && scrollY<maxY()-2) running=true; }
+  ['touchstart','pointerdown','wheel','keydown'].forEach(ev=>addEventListener(ev,pause,{passive:true,capture:true}));
+  window.pauseAutoScroll=pause;
+
+  function scheduleReveal(){
+    clearTimeout(revealT);
+    revealT=setTimeout(()=>{ const btn=$('#revealAll'); if(!$('#dateCard').classList.contains('open') && btn) btn.click(); },(CONFIG.autoRevealAfter||6)*1000);
+  }
+  addEventListener('invite-opened',()=>setTimeout(scheduleReveal,1800));
+  addEventListener('scratchprogress',e=>{
+    if(e.detail<3){ scheduleReveal(); return; }
+    clearTimeout(revealT); clearTimeout(startT);
+    /* first frame: let the guest see the revealed date details, then start gliding down */
+    startT=setTimeout(()=>{ startAllowed=true; start(); },(1.6+(CONFIG.autoScrollAfter||4))*1000);
+  });
+})();
+
+/* ---------- floating "next step" guide ---------- */
+(function(){
+  const g=$('#guide'), gi=$('#gIcon'), gs=$('#gSmall'), gt=$('#gText'), ga=$('#gArrow');
+  const steps=[
+    {el:'#dateMore', icon:'⏳', text:'Countdown & Add to Calendar'},
+    {el:'#story',    icon:'💑', text:'Our Story'},
+    {el:'#events',   icon:'🎊', text:'Wedding Functions'},
+    {el:'#venue',    icon:'📍', text:'Venue & Directions'},
+    {el:'#rsvp',     icon:'🙏', text:'RSVP & Blessings'}
+  ];
+  let opened=false, idleT=null, target=null;
+  const scratchDone=()=>$('#dateCard').classList.contains('open');
+  function update(){
+    if(!opened){ g.classList.remove('show'); return; }
+    if(!scratchDone()){
+      g.classList.add('scratch'); gi.textContent='👆'; gs.textContent='STEP 1'; gt.textContent='Scratch the 3 golden cards'; ga.textContent='✨';
+      target='#scratchArea'; g.classList.add('show'); return;
+    }
+    g.classList.remove('scratch');
+    const nearEnd = scrollY+innerHeight >= document.documentElement.scrollHeight-60;
+    if(nearEnd){ g.classList.remove('show'); return; }
+    const line=innerHeight*.55;
+    const nxt=steps.find(st=>{ const e=$(st.el); return e && e.getBoundingClientRect().top>line; });
+    if(!nxt){ g.classList.remove('show'); return; }
+    gi.textContent=nxt.icon; gs.textContent='SCROLL DOWN · NEXT'; gt.textContent=nxt.text; ga.textContent='⬇'; target=nxt.el;
+    g.classList.add('show');
+  }
+  function idle(){ g.classList.remove('idle'); clearTimeout(idleT); idleT=setTimeout(()=>g.classList.add('idle'),2500); }
+  g.addEventListener('click',e=>{
+    e.stopPropagation();
+    const el=target&&$(target); if(!el) return; window.pauseAutoScroll&&window.pauseAutoScroll();
+    const top=el.getBoundingClientRect().top+scrollY-(target==='#scratchArea'?innerHeight*.3:20);
+    scrollTo({top,behavior:'smooth'});
+    if(target==='#scratchArea') setTimeout(()=>window.nudgeScratch&&window.nudgeScratch(),500);
+  });
+  addEventListener('scroll',()=>{ update(); idle(); },{passive:true});
+  addEventListener('resize',update);
+  addEventListener('scratchprogress',e=>{
+    update();
+    if(e.detail===3){ /* date revealed: gently move down to show there is more below */
+      setTimeout(()=>{ const m=$('#dateMore'); if(m){ scrollTo({top:m.getBoundingClientRect().top+scrollY-innerHeight*.35,behavior:'smooth'}); } update(); idle(); },1600);
+    }
+  });
+  addEventListener('invite-opened',()=>{ opened=true; setTimeout(()=>{ update(); idle();
+      /* make sure the golden cards are on screen */
+      const a=$('#scratchArea'); if(a){ const r=a.getBoundingClientRect(); if(r.bottom>innerHeight-90) scrollTo({top:r.top+scrollY-innerHeight*.3,behavior:'smooth'}); }
+    },1800); });
 })();
 
 /* ---------- countdown ---------- */
