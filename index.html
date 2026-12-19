@@ -214,6 +214,9 @@ section{position:relative;padding:clamp(60px,16vw,76px) var(--pad) clamp(52px,14
 #story{max-width:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,rgba(116,79,170,.45),transparent 65%),linear-gradient(160deg,#21113e,#160d31 60%,#241044);padding-left:var(--pad);padding-right:var(--pad)}
 #story::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#f5dca0 1px,transparent 1.5px),radial-gradient(rgba(255,255,255,.8) .7px,transparent 1px);background-size:31px 31px,17px 17px;background-position:0 0,8px 12px}
 #story>*{position:relative}
+#story{padding-top:34px}
+#story>.sec-mandala{position:absolute}
+#story .carousel{margin-top:18px}
 #story .slides{gap:12px;padding:0 5vw}
 #story .slide{flex:0 0 min(68vw,260px);padding:0}
 #story .frame{padding:7px;background:linear-gradient(145deg,#f8e3a3,#a77bd0,#f6dc94);border-radius:48% 48% 18px 18px}
@@ -290,6 +293,11 @@ html:not(.js) .js-only{display:none!important}
 .ns-tip{font-size:16px;font-style:italic;color:var(--gl);background:rgba(36,3,10,.6);border:1px solid var(--g);border-radius:12px;padding:10px 14px;margin:0 auto 18px;max-width:360px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.2s!important}}
 
+/* ---- no scratch card: date is shown open ---- */
+.scratch-foil,.scratch-hand,.tap-me,.scratch-progress,.reveal-all,.step-badge,.scratch-text{display:none!important}
+.js .date-more{display:block}
+.js .after{display:block}
+.scratch-field{animation:none!important}
 /* ================= GUIDED FLOW (help guests know the next step) ================= */
 /* cover: tapping hand under the open button */
 .open-btn{position:relative;overflow:visible}
@@ -486,7 +494,7 @@ html:not(.js) .js-only{display:none!important}
       <div style="font-family:var(--display);letter-spacing:2px;font-size:13px;color:var(--m);margin-top:4px">KUDALASANGAMA · TQ. HUNAGUNDA · DIST. BAGALKOT</div>
       <p class="venue-desc">The sacred Sangama of the Krishna &amp; Malaprabha rivers — where two rivers become one, just like our families.</p>
       <div class="venue-btns">
-        <a class="btn" id="mapBtn" href="https://maps.app.goo.gl/PyTmZDPke9efX3vFA" target="_blank" rel="noopener">📍 How to Reach</a>
+        <a class="btn" id="mapBtn" href="https://www.google.com/maps/dir//Basava+Mantapa,+6343%2B6QV,+Kudala+Sangama,+Karnataka+587157/@16.0634042,75.9577663,14.56z/data=!4m8!4m7!1m0!1m5!1m1!1s0x3bc78d62129d39af:0x6d0ee02993daf6b!2m2!1d76.0544336!2d16.2056079?entry=ttu&amp;g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener">📍 How to Reach</a>
       </div>
     </div>
   </section>
@@ -537,13 +545,15 @@ const CONFIG = {
   // pos (optional) = which part of the photo stays visible when it is cropped to the frame, e.g. '50% 20%' keeps the top.
   photos: [
     { src:STORY_PHOTOS.santoshBhagyashree, pos:'50% 25%', emoji:'💍', title:'Santosh & Bhagyashree', text:'Two hearts, one destiny' },
-    { src:STORY_PHOTOS.sachinMadhu, pos:'50% 18%', emoji:'💐', title:'Sachin & Madhu', text:'Fantasies do come true — we’re getting married!' }
+    { src:STORY_PHOTOS.sachinMadhu, pos:'50% 18%', emoji:'💐', title:'Sachin & Madhu', text:'Fantasies do come true — we’re getting married!' },
+    { src:'story-1.jpg', pos:'50% 42%', emoji:'💚', title:'Forever Together', text:'Hand in hand, heart to heart' },
+    { src:'story-2.jpg', pos:'50% 40%', emoji:'🖤', title:'Made for Each Other', text:'Two souls, one beautiful journey' }
   ],
   // Optional: URL of a real photo of Koodalasangama. Empty shows the illustrated Sangama.
   venuePhoto: 'venue.jpg',
   weddingStart: '2026-12-28T08:25:00+05:30',
   weddingEnd:   '2026-12-28T15:00:00+05:30',
-  venueMap: 'https://maps.app.goo.gl/PyTmZDPke9efX3vFA',
+  venueMap: 'https://www.google.com/maps/dir//Basava+Mantapa,+6343%2B6QV,+Kudala+Sangama,+Karnataka+587157/@16.0634042,75.9577663,14.56z/data=!4m8!4m7!1m0!1m5!1m1!1s0x3bc78d62129d39af:0x6d0ee02993daf6b!2m2!1d76.0544336!2d16.2056079?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D',
   // Automatic scrolling after the date is shown: speed in pixels per second (linear), and waits in seconds
   autoScrollSpeed: 18,     // pixels per second, smooth and linear, from the top to the end
   autoScrollDelay: 2.6     // seconds after "Tap to Open" before scrolling starts (the book-opening animation)
@@ -767,7 +777,7 @@ $('#cover').addEventListener('click',openInvite);
 
 /* ---------- scroll reveal ---------- */
 if('IntersectionObserver' in window){
-  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.15});
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:0,rootMargin:'0px 0px 10% 0px'});
   $$('.reveal').forEach(el=>io.observe(el));
 } else $$('.reveal').forEach(el=>el.classList.add('in'));
 
@@ -821,7 +831,9 @@ if('IntersectionObserver' in window){
     paint();if(document.fonts?.ready)document.fonts.ready.then(()=>{if(foil.dataset.done!=='1')paint();});
     addEventListener('resize',()=>{if(foil.dataset.done!=='1'&&Math.abs(foil.clientWidth-lastW)>2)paint();});
   }
-  foils.forEach(setup);
+  /* scratch removed: open everything straight away */
+  card.classList.add('open'); document.getElementById('after').classList.add('show');
+  document.querySelectorAll('.scratch-field').forEach(f=>f.classList.add('done')); foils.forEach(f=>{f.dataset.done='1';});
   /* highlight only the next card, show progress, offer a fallback button */
   const prog=$('#scratchProg'), allBtn=$('#revealAll');
   function markNext(){
