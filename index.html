@@ -227,6 +227,15 @@ section{position:relative;padding:clamp(60px,16vw,76px) var(--pad) clamp(52px,14
 #story .cap span{font-size:14px}
 #story .dots button{background:rgba(246,220,148,.4)}
 #story .dots button.on{background:#f6dc94}
+/* 2 x 2 grid */
+#story .slides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;overflow:visible;scroll-snap-type:none;padding:0;border-radius:0}
+#story .slide{flex:none;min-width:0;padding:0}
+#story .frame{padding:5px;border-radius:48% 48% 14px 14px}
+#story .photo{border-radius:46% 46% 10px 10px}
+#story .cap{padding:26px 4px 8px}
+#story .cap b{font-size:clamp(15px,4.6vw,20px)}
+#story .cap span{display:block;font-size:clamp(10px,2.9vw,12px);line-height:1.25}
+#story .dots{display:none}
 /* ---------- festivities ---------- */
 .events{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;
   padding:26px calc(50% - min(39vw,155px)) 30px;gap:14px;margin:0 calc(var(--pad) * -1)}
@@ -855,7 +864,7 @@ if('IntersectionObserver' in window){
 /* ---------- automatic scroll: top to end, hold to pause, release to continue ---------- */
 (function(){
   const SPEED=CONFIG.autoScrollSpeed||18;
-  let started=false, holding=false, wheelUntil=0, pos=0, lastT=0, raf=0, ownY=-1;
+  let started=false, holding=false, wheelUntil=0, pos=0, lastT=0, raf=0, ownY=-1, movedAt=0;
   const maxY=()=>Math.max(0,document.documentElement.scrollHeight-innerHeight);
   const revealed=()=>$('#dateCard').classList.contains('open');
   function autoReveal(){ const b=$('#revealAll'); if(!revealed() && b && !autoReveal.done){ autoReveal.done=true; b.click(); } }
@@ -863,9 +872,11 @@ if('IntersectionObserver' in window){
     raf=requestAnimationFrame(frame);
     const dt=lastT?Math.min((t-lastT)/1000,.1):0; lastT=t;
     if(!started) return;
-    /* the guest moved the page themselves (drag, swipe, Next button): continue from where they are */
-    if(Math.abs(scrollY-ownY)>2) pos=scrollY;
-    if(holding || performance.now()<wheelUntil) return;
+    /* the guest moved the page themselves (drag, flick momentum, wheel, Next button):
+       let that movement finish freely, then continue slowly from wherever it stopped */
+    const now=performance.now();
+    if(Math.abs(scrollY-ownY)>1.5){ movedAt=now; pos=scrollY; ownY=scrollY; return; }
+    if(holding || now<wheelUntil || now-movedAt<350){ pos=scrollY; ownY=scrollY; return; }
     /* reveal the golden cards by themselves once they have scrolled up near the top (or the page can't go further) */
     if(!revealed()){ const a=$('#scratchArea'); if(a && (a.getBoundingClientRect().top<innerHeight*.3 || pos>=maxY()-1)) autoReveal(); }
     if(pos>=maxY()-.5) return;                      /* at the end (or waiting for the date to open more page) */
@@ -880,9 +891,11 @@ if('IntersectionObserver' in window){
   addEventListener('touchcancel',up,{passive:true,capture:true});
   addEventListener('mousedown',down,{passive:true,capture:true});
   addEventListener('mouseup',up,{passive:true,capture:true});
+  addEventListener('pointerup',up,{passive:true,capture:true});
+  addEventListener('pointercancel',up,{passive:true,capture:true});
   addEventListener('blur',up);
   /* mouse wheel / keyboard (computers): short pause, then continue */
-  const brief=()=>{ wheelUntil=performance.now()+1200; };
+  const brief=()=>{ wheelUntil=performance.now()+600; };
   addEventListener('wheel',brief,{passive:true}); addEventListener('keydown',brief);
   window.pauseAutoScroll=brief;
   addEventListener('invite-opened',()=>{ window.scrollTo({top:0,behavior:'instant'});
@@ -977,7 +990,7 @@ if('IntersectionObserver' in window){
   function play(){ clearInterval(auto); auto=setInterval(()=>slides.clientWidth&&go((cur+1)%CONFIG.photos.length),4000); }
   slides.addEventListener('touchstart',()=>clearInterval(auto),{passive:true});
   slides.addEventListener('touchend',()=>setTimeout(play,3000),{passive:true});
-  play();
+  /* photos are shown as a 2 x 2 grid, so no automatic sliding */
 })();
 
 /* ---------- 4. festivities swipe deck ---------- */
